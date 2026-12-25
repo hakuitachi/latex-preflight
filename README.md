@@ -1,0 +1,47 @@
+# LaTeX Preflight — Submission & Double-Blind Anonymization Check
+
+**Catch submission-blocking mistakes before the editor does.** LaTeX Preflight checks your paper locally inside **VS Code, Cursor, Windsurf, and VSCodium**: broken cross-references, missing figures, leftover TODOs and red review markup, and — in Pro — double-blind identity leaks across a multi-file project.
+
+All paper analysis runs **100% locally**. Your `.tex` content, manuscript text, and file paths are never uploaded.
+
+## Free vs. Pro
+
+| Feature | Free | Pro ($19 one-time via Creem) |
+|---|---|---|
+| Current `.tex` file: undefined `\ref`, `\eqref`, `\autoref`, `\cref`, `\Cref`, `\pageref` | Unlimited | Unlimited |
+| Duplicate `\label` and unreferenced figure/table/equation labels | Unlimited | Unlimited |
+| Broken `\includegraphics` paths (relative paths, `\graphicspath`, `.pdf/.png/.jpg/.eps`) | Unlimited | Unlimited |
+| Submission hazards: TODO, FIXME, TBD, XXX, `??`, red markup, `\sout` and draft macros | Unlimited | Unlimited |
+| Multi-file project scan (`\input`, `\include`, `\subfile`) | — | Included |
+| Double-blind anonymization audit (authors, affiliations, emails, ORCID, funding, repository URLs, self-references, PDF metadata) | — | Included |
+| Venue presets: IEEE, NeurIPS, CVPR, ICML, Springer, Elsevier, generic | — | Included |
+| Unused figure files and unused `\newcommand` macros | — | Included |
+| Markdown / JSON preflight report with readiness score and sign-off checklist | — | Included |
+
+Pro is a **Bring-Your-Own-License** one-time $19 purchase billed outside the extension marketplace via [Creem checkout](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp). After purchase, run `LaTeX Preflight: Activate Pro License` and paste the license key from your Creem receipt.
+
+## Commands
+
+- `LaTeX Preflight: Check Current .tex File` (Free)
+- `LaTeX Preflight: Scan Project (Pro)`
+- `LaTeX Preflight: Double-Blind Anonymization Audit (Pro)`
+- `LaTeX Preflight: Select Venue Preset`
+- `LaTeX Preflight: Export Preflight Report (Pro)`
+- `LaTeX Preflight: Activate Pro License` / `Check License Status` / `Deactivate Pro License on This Device`
+
+## Install from a .vsix
+
+```bash
+code --install-extension latex-preflight-0.1.0.vsix
+cursor --install-extension latex-preflight-0.1.0.vsix
+```
+
+## Limitations
+
+Checks are heuristic source-text checks. They do not compile your paper and do not replace the official call for papers. Venue advisories (for example abstract length) should be confirmed against the current author guidelines.
+
+## Privacy
+
+Paper analysis is local. The only network requests are Pro license activation, validation, and deactivation against Creem (`/v1/client/licenses/*`), which send the license key and a device label. No API key is bundled.
+
+Privacy policy: https://draftledger.store/privacy/latex-preflight

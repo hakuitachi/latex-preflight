@@ -1,0 +1,144 @@
+{
+  "name": "latex-preflight",
+  "displayName": "LaTeX Preflight — Submission & Double-Blind Anonymization Check",
+  "description": "Local pre-submission checks for LaTeX papers: broken refs, missing figures, TODO leftovers, double-blind identity leaks, and venue presets. No manuscript upload.",
+  "version": "0.1.0",
+  "publisher": "draftledger",
+  "pricing": "Free",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "latex",
+    "submission",
+    "preflight",
+    "double-blind",
+    "anonymization",
+    "neurips",
+    "cvpr",
+    "icml",
+    "ieee",
+    "academic",
+    "research",
+    "lint"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "workspaceContains:**/*.tex"
+  ],
+  "main": "./bundle/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "latexPreflight.checkCurrentFile",
+        "title": "LaTeX Preflight: Check Current .tex File"
+      },
+      {
+        "command": "latexPreflight.scanProject",
+        "title": "LaTeX Preflight: Scan Project (Pro)"
+      },
+      {
+        "command": "latexPreflight.anonymizationAudit",
+        "title": "LaTeX Preflight: Double-Blind Anonymization Audit (Pro)"
+      },
+      {
+        "command": "latexPreflight.selectVenue",
+        "title": "LaTeX Preflight: Select Venue Preset"
+      },
+      {
+        "command": "latexPreflight.exportReport",
+        "title": "LaTeX Preflight: Export Preflight Report (Pro)"
+      },
+      {
+        "command": "latexPreflight.activateLicense",
+        "title": "LaTeX Preflight: Activate Pro License"
+      },
+      {
+        "command": "latexPreflight.checkLicenseStatus",
+        "title": "LaTeX Preflight: Check License Status"
+      },
+      {
+        "command": "latexPreflight.deactivateLicense",
+        "title": "LaTeX Preflight: Deactivate Pro License on This Device"
+      }
+    ],
+    "configuration": {
+      "title": "LaTeX Preflight",
+      "properties": {
+        "latexPreflight.venue": {
+          "type": "string",
+          "enum": [
+            "generic",
+            "ieee",
+            "neurips",
+            "cvpr",
+            "icml",
+            "springer",
+            "elsevier"
+          ],
+          "default": "generic",
+          "description": "Venue preset used by Pro checks."
+        },
+        "latexPreflight.doubleBlind": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ],
+          "default": "auto",
+          "description": "Double-blind anonymization audit (Pro). auto = on for NeurIPS/CVPR/ICML unless camera-ready flags are set."
+        },
+        "latexPreflight.creem.productId": {
+          "type": "string",
+          "default": "prod_7fytMlbEVrqXvECAXkfnKp",
+          "description": "Creem Pro Product ID. Placeholder until the LaTeX Preflight Pro product is created."
+        },
+        "latexPreflight.creem.checkoutUrl": {
+          "type": "string",
+          "default": "https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp",
+          "description": "External Creem checkout URL for Pro ($19 one-time)."
+        },
+        "latexPreflight.creem.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.creem.io",
+          "description": "Creem License Client API base URL."
+        },
+        "latexPreflight.dev.allowLocalTestLicense": {
+          "type": "boolean",
+          "default": false,
+          "description": "Developer/QA only: accept the local offline test license key. Must remain false in production."
+        }
+      }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == latex",
+          "command": "latexPreflight.checkCurrentFile",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/unit.test.ts",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.24.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

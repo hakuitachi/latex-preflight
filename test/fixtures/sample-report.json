@@ -1,0 +1,205 @@
+{
+  "tool": "draftledger.latex-preflight",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-25T19:40:00+08:00",
+  "rootFile": "main.tex",
+  "tier": "pro",
+  "venue": "neurips",
+  "doubleBlindApplied": true,
+  "scannedFiles": [
+    "main.tex",
+    "sections/method.tex",
+    "sections/experiments.tex"
+  ],
+  "readiness": {
+    "status": "FAIL",
+    "score": 38,
+    "error": 9,
+    "warning": 7,
+    "info": 3
+  },
+  "issues": [
+    {
+      "code": "assets-unused-figure",
+      "category": "assets",
+      "severity": "info",
+      "message": "Image \"figures/unused_plot.png\" (1 KB) is not referenced by any \\includegraphics; remove it from the submission archive.",
+      "file": "main.tex",
+      "line": 1,
+      "tier": "pro"
+    },
+    {
+      "code": "venue-neurips-review",
+      "category": "venue",
+      "severity": "info",
+      "message": "NeurIPS style loaded without [final]/[preprint]: treated as double-blind submission; anonymity audit applied.",
+      "file": "main.tex",
+      "line": 2,
+      "tier": "pro"
+    },
+    {
+      "code": "anon-pdf-metadata",
+      "category": "anonymity",
+      "severity": "error",
+      "message": "PDF metadata pdfauthor=\"Jane Doe\" leaks the author name.",
+      "file": "main.tex",
+      "line": 7,
+      "tier": "pro"
+    },
+    {
+      "code": "macros-dead",
+      "category": "macros",
+      "severity": "info",
+      "message": "Macro \\deadmacro is defined but never used.",
+      "file": "main.tex",
+      "line": 10,
+      "tier": "pro"
+    },
+    {
+      "code": "anon-author-block",
+      "category": "anonymity",
+      "severity": "error",
+      "message": "\\author{...} reveals author identity in double-blind mode: \"Jane Doe \\\\ Example University \\\\ jane.doe@example.edu\".",
+      "file": "main.tex",
+      "line": 14,
+      "tier": "pro"
+    },
+    {
+      "code": "anon-email",
+      "category": "anonymity",
+      "severity": "error",
+      "message": "Email address \"jane.doe@example.edu\" may identify the authors.",
+      "file": "main.tex",
+      "line": 14,
+      "tier": "pro"
+    },
+    {
+      "code": "xref-undefined",
+      "category": "xref",
+      "severity": "error",
+      "message": "Undefined reference \"fig:missingref\" (no matching \\label in the project).",
+      "file": "main.tex",
+      "line": 26,
+      "tier": "free"
+    },
+    {
+      "code": "hazard-todo",
+      "category": "hazard",
+      "severity": "warning",
+      "message": "Leftover draft marker \"TODO\".",
+      "file": "main.tex",
+      "line": 29,
+      "tier": "free"
+    },
+    {
+      "code": "hazard-red-markup",
+      "category": "hazard",
+      "severity": "warning",
+      "message": "Red review markup (\\textcolor{red} / \\color{red}) left in the manuscript.",
+      "file": "main.tex",
+      "line": 30,
+      "tier": "free"
+    },
+    {
+      "code": "anon-funding",
+      "category": "anonymity",
+      "severity": "warning",
+      "message": "Funding/acknowledgement disclosure \"supported by the NSFC\" can reveal the authors; move it to the camera-ready version.",
+      "file": "main.tex",
+      "line": 32,
+      "tier": "pro"
+    },
+    {
+      "code": "anon-repo-url",
+      "category": "anonymity",
+      "severity": "error",
+      "message": "Non-anonymous repository URL \"https://github.com/janedoe-lab/secret-paper\" reveals the owner account. Use an anonymized link (e.g. anonymous.4open.science).",
+      "file": "main.tex",
+      "line": 33,
+      "tier": "pro"
+    },
+    {
+      "code": "anon-self-reference",
+      "category": "anonymity",
+      "severity": "warning",
+      "message": "Self-identifying phrasing \"in our previous work\": cite your own prior work in the third person (e.g. \"Smith et al. [3] proposed\").",
+      "file": "main.tex",
+      "line": 35,
+      "tier": "pro"
+    },
+    {
+      "code": "graphics-missing",
+      "category": "graphics",
+      "severity": "error",
+      "message": "Image file \"missing_diagram\" not found (checked relative paths, \\graphicspath, and .pdf/.png/.jpg/.eps).",
+      "file": "main.tex",
+      "line": 49,
+      "tier": "free"
+    },
+    {
+      "code": "xref-unreferenced-float",
+      "category": "xref",
+      "severity": "warning",
+      "message": "figure label \"fig:gone\" is never referenced in the project.",
+      "file": "main.tex",
+      "line": 51,
+      "tier": "free"
+    },
+    {
+      "code": "xref-duplicate-label",
+      "category": "xref",
+      "severity": "error",
+      "message": "Duplicate \\label{fig:arch} (first defined at main.tex:44).",
+      "file": "main.tex",
+      "line": 54,
+      "tier": "free"
+    },
+    {
+      "code": "xref-undefined",
+      "category": "xref",
+      "severity": "error",
+      "message": "Undefined reference \"tab:missing\" (no matching \\label in the project).",
+      "file": "sections/experiments.tex",
+      "line": 3,
+      "tier": "free"
+    },
+    {
+      "code": "xref-unreferenced-float",
+      "category": "xref",
+      "severity": "warning",
+      "message": "table label \"tab:results\" is never referenced in the project.",
+      "file": "sections/experiments.tex",
+      "line": 7,
+      "tier": "free"
+    },
+    {
+      "code": "hazard-todo",
+      "category": "hazard",
+      "severity": "warning",
+      "message": "Leftover draft marker \"FIXME\".",
+      "file": "sections/experiments.tex",
+      "line": 9,
+      "tier": "free"
+    },
+    {
+      "code": "anon-orcid",
+      "category": "anonymity",
+      "severity": "error",
+      "message": "ORCID identifier \"0000-0002-1825-0097\" identifies the author.",
+      "file": "sections/experiments.tex",
+      "line": 10,
+      "tier": "pro"
+    }
+  ],
+  "checklist": [
+    "All \\ref/\\cref targets resolve and no \\label is duplicated",
+    "All figure files are present with relative paths",
+    "No TODO/FIXME/??/red markup or draft macros remain",
+    "Double-blind: author, affiliation, email, ORCID, funding and PDF metadata removed or anonymized",
+    "Double-blind: code links use anonymous.4open.science (or equivalent)",
+    "Venue template and review/submission options match the call for papers",
+    "Unused figures removed from the submission archive",
+    "Final PDF visually inspected (page limit, fonts embedded)"
+  ],
+  "privacy": "Analyzed locally; no manuscript content uploaded."
+}

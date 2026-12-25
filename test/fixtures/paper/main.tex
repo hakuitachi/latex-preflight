@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{neurips_2025}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{soul}
+\hypersetup{pdfauthor={Jane Doe}, pdftitle={Anonymous submission}}
+\graphicspath{{figures/}}
+
+\newcommand{\deadmacro}{unused helper}
+\newcommand{\usedmacro}{used helper}
+
+\title{Robust Fault Diagnosis with Graph Models}
+\author{Jane Doe \\ Example University \\ jane.doe@example.edu}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study robust fault diagnosis for rotating machinery using graph neural models and report consistent gains on public benchmarks.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+The architecture is shown in Figure~\ref{fig:arch}.
+The missing result is Figure~\ref{fig:missingref}.
+\usedmacro
+
+TODO: rewrite the motivation paragraph.
+\textcolor{red}{check the numbers before submission}
+
+This work was supported by the NSFC under Grant No. 52475125.
+Code is available at https://github.com/janedoe-lab/secret-paper.
+An anonymized mirror is at https://anonymous.4open.science/r/paper-1234.
+As in our previous work, we extend the graph encoder.
+
+\input{sections/method}
+\input{sections/experiments}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{arch}
+  \caption{Model architecture.}
+  \label{fig:arch}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{missing_diagram}
+  \caption{Ablation diagram.}
+  \label{fig:gone}
+\end{figure}
+
+\label{fig:arch}
+
+\end{document}
