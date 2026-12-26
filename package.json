@@ -2,7 +2,7 @@
   "name": "latex-preflight",
   "displayName": "LaTeX Preflight — Submission & Double-Blind Anonymization Check",
   "description": "Local pre-submission checks for LaTeX papers: broken refs, missing figures, TODO leftovers, double-blind identity leaks, and venue presets. No manuscript upload.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
