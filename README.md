@@ -28,6 +28,7 @@ All paper analysis runs **100% locally**. Your `.tex` content, manuscript text, 
 
 **Related Academic Tools & Resources**
 - Product Page: [Draft & Ledger — LaTeX Preflight](https://draftledger.store/products/latex-preflight)
+- Creem checkout ($19 one-time): [Buy LaTeX Preflight Pro](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp)
 - Companion Extension: [CiteCheck for BibTeX](https://github.com/hakuitachi/citecheck-bibtex) (Crossref/OpenAlex DOI & retraction check)
 - Free Web Academic Micro-Tools: [CiteFlow Web Hub](https://citeflow-web-hub.vercel.app)
 - Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store).
