@@ -74,3 +74,10 @@ Privacy policy: https://draftledger.store/privacy/latex-preflight?utm_source=git
 - Companion Extension: [CiteCheck for BibTeX](https://github.com/hakuitachi/citecheck-bibtex) (Crossref/OpenAlex DOI & retraction check)
 - Free Web Academic Micro-Tools: [CiteFlow Web Hub](https://citeflow-web-hub.vercel.app)
 - Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store?utm_source=github).
+
+## Other steps before you submit
+
+LaTeX Preflight covers the manuscript check before submission. Two companion extensions cover the other submission steps. They are separate installs.
+
+- [Booktabs Studio](https://open-vsx.org/extension/draftledger/booktabs-studio?utm_source=github) turns CSV, Markdown, and JSON experiment logs into publication-grade booktabs tables.
+- [CiteCheck for BibTeX](https://open-vsx.org/extension/draftledger/citecheck-bibtex?utm_source=github) checks the reference list for DOI mismatches, hallucinated entries, and retractions.

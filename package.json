@@ -2,7 +2,7 @@
   "name": "latex-preflight",
   "displayName": "LaTeX Preflight — Submission & Double-Blind Check",
   "description": "Local LaTeX submission checker and linter for academic papers: catch broken references, missing figures, TODO leftovers, and double-blind anonymization leaks with venue presets. No manuscript upload.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -77,6 +77,14 @@
       {
         "command": "latexPreflight.openWalkthrough",
         "title": "LaTeX Preflight: Open Getting Started Walkthrough"
+      },
+      {
+        "command": "latexPreflight.openBooktabsStudio",
+        "title": "LaTeX Preflight: Open Booktabs Studio"
+      },
+      {
+        "command": "latexPreflight.openCiteCheck",
+        "title": "LaTeX Preflight: Open CiteCheck for BibTeX"
       }
     ],
     "configuration": {
@@ -173,7 +181,7 @@
           {
             "id": "unlockPro",
             "title": "Unlock Pro ($19)",
-            "description": "Pro is a one-time $19 license. Already purchased? Enter the key from your Creem receipt.\n[Unlock Pro ($19)](command:latexPreflight.unlockPro)\n[Enter License Key](command:latexPreflight.activateLicense)",
+            "description": "Pro is a one-time $19 license. Already purchased? Enter the key from your Creem receipt.\n[Unlock Pro ($19)](command:latexPreflight.unlockPro)\n[Enter License Key](command:latexPreflight.activateLicense)\n\nOther steps before you submit:\nBooktabs Studio turns experiment logs into publication tables.\n[Booktabs Studio](command:latexPreflight.openBooktabsStudio)\nCiteCheck for BibTeX checks the reference list for DOI mismatches and retractions.\n[CiteCheck for BibTeX](command:latexPreflight.openCiteCheck)",
             "media": {
               "markdown": "media/walkthrough/unlock-pro.md"
             }

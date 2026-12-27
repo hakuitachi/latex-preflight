@@ -188,6 +188,24 @@ async function runAndShow(tier: "free" | "pro"): Promise<void> {
   vscode.window.showInformationMessage(footer ? summary + " " + footer : summary);
 }
 
+
+async function openSiblingTool(
+  extensionId: string,
+  runCommand: string,
+  listingQuery: string
+): Promise<void> {
+  const installed = vscode.extensions.getExtension(extensionId);
+  if (installed) {
+    if (!installed.isActive) {
+      await installed.activate();
+    }
+    await vscode.commands.executeCommand(runCommand);
+    return;
+  }
+  // User-initiated only. Show the listing inside the editor; no popup.
+  await vscode.commands.executeCommand("workbench.extensions.search", listingQuery);
+}
+
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   diagnosticCollection = vscode.languages.createDiagnosticCollection("latex-preflight");
   outputChannel = vscode.window.createOutputChannel("LaTeX Preflight");
@@ -253,6 +271,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await vscode.window.showTextDocument(doc, { preview: true });
     }),
     vscode.commands.registerCommand("latexPreflight.unlockPro", async () => {
+    vscode.commands.registerCommand("latexPreflight.openBooktabsStudio", () =>
+      openSiblingTool("draftledger.booktabs-studio", "booktabsStudio.convertToBooktabs", "@id:draftledger.booktabs-studio")
+    ),
+    vscode.commands.registerCommand("latexPreflight.openCiteCheck", () =>
+      openSiblingTool("draftledger.citecheck-bibtex", "citecheck.verifyCurrentFile", "@id:draftledger.citecheck-bibtex")
+    ),
       await openProCheckout();
     }),
     vscode.commands.registerCommand("latexPreflight.openWalkthrough", async () => {
