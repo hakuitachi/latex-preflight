@@ -199,12 +199,15 @@ export function checkHazards(files: SourceFile[]): Issue[] {
   const issues: Issue[] = [];
   for (const f of files) {
     const lines = f.text.split("\n");
+    const rawLines = f.raw.split("\n");
     lines.forEach((ln, i) => {
       const line = i + 1;
+      const rawLn = rawLines[i] ?? ln;
       const push = (code: string, severity: Issue["severity"], message: string) =>
         issues.push({ code, category: "hazard", severity, message, file: f.relPath, line, tier: "free" });
 
-      const marker = ln.match(/\b(TODO|FIXME|TBD|XXX)\b/);
+      // Check raw line so standard LaTeX comment markers like "% TODO:" and "% FIXME:" are caught
+      const marker = rawLn.match(/\b(TODO|FIXME|TBD|XXX)\b/);
       if (marker) push("hazard-todo", "warning", 'Leftover draft marker "' + marker[1] + '".');
 
       if (/\?\?/.test(ln) && !/\bhttps?:/.test(ln)) {

@@ -159,11 +159,8 @@ async function promptUpgrade(feature: string): Promise<void> {
 }
 
 async function runAndShow(tier: "free" | "pro"): Promise<void> {
-  const active = activeTexPath();
-  if (!active) {
-    vscode.window.showWarningMessage("LaTeX Preflight: open a .tex file first.");
-    return;
-  }
+  const active = await resolveTexPath();
+  if (!active) return;
   const cfg = getConfig();
   const rootAbs = tier === "pro" ? await findProjectRoot(active) : active;
   const result = runPreflight(rootAbs, { tier, venue: cfg.venue, doubleBlind: cfg.doubleBlind });
@@ -188,6 +185,39 @@ async function runAndShow(tier: "free" | "pro"): Promise<void> {
   vscode.window.showInformationMessage(footer ? summary + " " + footer : summary);
 }
 
+
+
+const WORKSPACE_EXCLUDE = "**/{node_modules,.git,dist,build,out,bundle,.venv,__pycache__,.next,target}/**";
+
+async function resolveTexPath(): Promise<string | undefined> {
+  const active = activeTexPath();
+  if (active) return active;
+  const files = await vscode.workspace.findFiles("**/*.tex", WORKSPACE_EXCLUDE, 50);
+  if (files.length === 0) {
+    vscode.window.showWarningMessage("LaTeX Preflight: No .tex file found in workspace. Open a .tex file first.");
+    return undefined;
+  }
+  let targetUri = files[0];
+  if (files.length > 1) {
+    // Prefer main.tex or root-level files at the top of the picker
+    const sorted = [...files].sort((a, b) => {
+      const ra = vscode.workspace.asRelativePath(a);
+      const rb = vscode.workspace.asRelativePath(b);
+      const sa = /(^|[\/])main\.tex$/i.test(ra) ? 0 : ra.includes("/") || ra.includes("\\") ? 2 : 1;
+      const sb = /(^|[\/])main\.tex$/i.test(rb) ? 0 : rb.includes("/") || rb.includes("\\") ? 2 : 1;
+      return sa - sb || ra.localeCompare(rb);
+    });
+    const picked = await vscode.window.showQuickPick(
+      sorted.map((u) => ({ label: vscode.workspace.asRelativePath(u), uri: u })),
+      { placeHolder: "Select a .tex file to check with LaTeX Preflight" }
+    );
+    if (!picked) return undefined;
+    targetUri = picked.uri;
+  }
+  const doc = await vscode.workspace.openTextDocument(targetUri);
+  await vscode.window.showTextDocument(doc, { preview: false });
+  return doc.uri.fsPath;
+}
 
 async function openSiblingTool(
   extensionId: string,
@@ -270,13 +300,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       const doc = await vscode.workspace.openTextDocument(target);
       await vscode.window.showTextDocument(doc, { preview: true });
     }),
-    vscode.commands.registerCommand("latexPreflight.unlockPro", async () => {
     vscode.commands.registerCommand("latexPreflight.openBooktabsStudio", () =>
       openSiblingTool("draftledger.booktabs-studio", "booktabsStudio.convertToBooktabs", "@id:draftledger.booktabs-studio")
     ),
     vscode.commands.registerCommand("latexPreflight.openCiteCheck", () =>
       openSiblingTool("draftledger.citecheck-bibtex", "citecheck.verifyCurrentFile", "@id:draftledger.citecheck-bibtex")
     ),
+    vscode.commands.registerCommand("latexPreflight.unlockPro", async () => {
       await openProCheckout();
     }),
     vscode.commands.registerCommand("latexPreflight.openWalkthrough", async () => {
