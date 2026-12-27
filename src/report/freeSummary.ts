@@ -86,10 +86,10 @@ export function formatCheckOutput(r: PreflightResult, footer?: string): string {
       " " +
       r.readinessScore +
       "/100 — " +
-      r.counts.error +
-      " error(s), " +
-      r.counts.warning +
-      " warning(s), " +
+      plural(r.counts.error, "error", "errors") +
+      ", " +
+      plural(r.counts.warning, "warning", "warnings") +
+      ", " +
       r.counts.info +
       " info"
   );

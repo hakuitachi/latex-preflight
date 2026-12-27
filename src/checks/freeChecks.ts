@@ -58,7 +58,7 @@ export function collectLabelsAndRefs(files: SourceFile[]): { labels: LabelDef[];
   return { labels, refs };
 }
 
-export function checkCrossRefs(files: SourceFile[], tier: "free" | "pro"): Issue[] {
+export function checkCrossRefs(files: SourceFile[], tier: "free" | "pro", multiFileFree = false): Issue[] {
   const issues: Issue[] = [];
   const { labels, refs } = collectLabelsAndRefs(files);
   const labelSet = new Set(labels.map((l) => l.key));
@@ -66,11 +66,32 @@ export function checkCrossRefs(files: SourceFile[], tier: "free" | "pro"): Issue
 
   for (const r of refs) {
     if (!labelSet.has(r.key)) {
+      if (tier === "free" && multiFileFree) {
+        // Multi-file manuscript: the label may live in an \input/\include file that Free does not scan.
+        issues.push({
+          code: "xref-unresolved-multifile",
+          category: "xref",
+          severity: "info",
+          message:
+            'Reference "' +
+            r.key +
+            '" has no matching \\label in this file. This manuscript uses \\input/\\include, so the label may be defined in another project file; the Free check cannot confirm it. Run the Pro project scan to check across files.',
+          file: r.file.relPath,
+          line: r.line,
+          tier: "free",
+        });
+        continue;
+      }
       issues.push({
         code: "xref-undefined",
         category: "xref",
         severity: "error",
-        message: 'Undefined reference "' + r.key + '" (no matching \\label' + (tier === "free" ? " in this file; labels defined in other project files need the Pro project scan" : " in the project") + ").",
+        message:
+          'Undefined reference "' +
+          r.key +
+          '" (no matching \\label' +
+          (tier === "free" ? " in this file" : " in the project") +
+          ").",
         file: r.file.relPath,
         line: r.line,
         tier: "free",

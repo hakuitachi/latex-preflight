@@ -1,3 +1,4 @@
+import * as fs from "fs";
 import * as path from "path";
 import { loadProject, loadSource } from "./latex/parser";
 import { Issue, PreflightOptions, PreflightResult, SourceFile } from "./latex/types";
@@ -5,6 +6,74 @@ import { checkCrossRefs, checkGraphics, checkHazards, collectGraphics } from "./
 import { checkAnonymity } from "./checks/anonymity";
 import { checkVenue, shouldApplyDoubleBlind } from "./checks/venue";
 import { checkDeadMacros, checkUnusedFigures } from "./checks/assets";
+
+
+const INCLUDE_CMD_RE = /\\(?:input|include|subfile|subfileinclude|InputIfFileExists)\s*\{([^}]*)\}|\\input\s+([^\s{}\\]+)/g;
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "bundle", ".venv", "__pycache__"]);
+
+function includeTargets(text: string): string[] {
+  const out: string[] = [];
+  INCLUDE_CMD_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = INCLUDE_CMD_RE.exec(text))) {
+    const t = (m[1] ?? m[2] ?? "").trim();
+    if (t && !t.includes("\\") && !t.includes("#")) out.push(t);
+  }
+  return out;
+}
+
+function listTex(dir: string, depth: number, acc: string[]): void {
+  if (depth < 0 || acc.length > 400) return;
+  let ents: fs.Dirent[];
+  try {
+    ents = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of ents) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (!SKIP_DIRS.has(e.name) && !e.name.startsWith(".")) listTex(p, depth - 1, acc);
+    } else if (/\.(tex|ltx)$/i.test(e.name)) {
+      acc.push(p);
+    }
+  }
+}
+
+function stripCommentsSafe(src: string): string {
+  return src.replace(/(^|[^\\])%.*$/gm, "$1");
+}
+
+/**
+ * Free tier: is this file part of a multi-file manuscript?
+ * True when the file itself uses \input/\include/\subfile, or when another nearby .tex file includes it.
+ */
+export function isMultiFileManuscript(absPath: string, text: string): boolean {
+  if (includeTargets(text).length > 0) return true;
+  const dir = path.dirname(absPath);
+  const parent = path.dirname(dir);
+  const candidates: string[] = [];
+  listTex(parent, 3, candidates);
+  const self = path.resolve(absPath);
+  for (const c of candidates) {
+    if (path.resolve(c) === self) continue;
+    let raw = "";
+    try {
+      raw = fs.readFileSync(c, "utf8");
+    } catch {
+      continue;
+    }
+    for (const t of includeTargets(stripCommentsSafe(raw))) {
+      const bases = [path.dirname(c), parent, dir];
+      for (const b of bases) {
+        for (const cand of [path.resolve(b, t), path.resolve(b, t + ".tex")]) {
+          if (cand === self) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
 
 export function computeScore(issues: Issue[]): { score: number; counts: PreflightResult["counts"]; ready: boolean } {
   const counts = { error: 0, warning: 0, info: 0 };
@@ -49,7 +118,8 @@ export function runPreflight(rootAbs: string, opts: PreflightOptions): Preflight
     files = [loadSource(rootAbs, rootDir)];
   }
 
-  issues.push(...checkCrossRefs(files, opts.tier));
+  const multiFileFree = !isPro && isMultiFileManuscript(rootAbs, files[0].text);
+  issues.push(...checkCrossRefs(files, opts.tier, multiFileFree));
   issues.push(...checkGraphics(files, rootDir));
   issues.push(...checkHazards(files));
 
@@ -63,7 +133,10 @@ export function runPreflight(rootAbs: string, opts: PreflightOptions): Preflight
   }
 
   const sorted = sortIssues(issues);
-  const { score, counts, ready } = computeScore(sorted);
+  const { counts } = computeScore(sorted);
+  // Informational multi-file notices are listed, but they are not errors and cost no points.
+  const scored = sorted.filter((i) => i.code !== "xref-unresolved-multifile");
+  const { score, ready } = computeScore(scored);
   return {
     tier: opts.tier,
     venue: opts.venue,

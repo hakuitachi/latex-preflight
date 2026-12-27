@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 (2026-12-27)
+
+- Free tier: in multi-file manuscripts that use \input or \include, references with no matching label in the current file are informational notices instead of errors, and they do not reduce the readiness score. Single-file manuscripts still report truly undefined references as errors. Pro keeps the full cross-file scan.
+- Fixed singular/plural wording such as "1 error".
+
 ## 0.1.3 (2026-12-27)
 
 - Added a 4-step Getting Started walkthrough (open a .tex file, run the first local check, review Pro capabilities, Unlock Pro ($19) or enter a license key). It never opens on startup; open it from the Walkthrough panel or `LaTeX Preflight: Open Getting Started Walkthrough`.

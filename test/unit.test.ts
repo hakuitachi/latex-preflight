@@ -26,7 +26,10 @@ test("comment stripping preserves offsets and ignores commented commands", () =>
 test("Free: single-file lint of main.tex finds broken ref, duplicate label, missing figure, TODO and red markup", () => {
   const r = runPreflight(FIX, { tier: "free", venue: "neurips", doubleBlind: "auto" });
   assert.deepEqual(r.scannedFiles, ["main.tex"]);
-  assert.ok(codes(r, "xref-undefined").some((i) => i.message.includes("fig:missingref")));
+  const unresolved = codes(r, "xref-unresolved-multifile").filter((i) => i.message.includes("fig:missingref"));
+  assert.equal(unresolved.length, 1);
+  assert.equal(unresolved[0].severity, "info");
+  assert.equal(codes(r, "xref-undefined").length, 0);
   assert.ok(codes(r, "xref-duplicate-label").some((i) => i.message.includes("fig:arch")));
   assert.ok(codes(r, "graphics-missing").some((i) => i.message.includes("missing_diagram")));
   // arch resolves via \graphicspath{{figures/}} and implicit .pdf
@@ -251,7 +254,7 @@ test("production defaults: publisher draftledger, live Creem product, local test
   const pkg = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", "package.json"), "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "latex-preflight");
-  assert.equal(pkg.version, "0.1.7");
+  assert.equal(pkg.version, "0.1.8");
   const props = pkg.contributes.configuration.properties;
   assert.equal(props["latexPreflight.creem.productId"].default, "prod_7fytMlbEVrqXvECAXkfnKp");
   assert.equal(props["latexPreflight.creem.checkoutUrl"].default, "https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp");
@@ -293,7 +296,7 @@ test("Free check output ends with the Pro footer; Pro output has no upsell", () 
   const lines = out.trimEnd().split("\n");
   assert.equal(lines[lines.length - 1], footer);
   assert.ok(out.includes("LaTeX Preflight (Free, current file)"));
-  assert.ok(out.includes("xref-undefined"));
+  assert.ok(out.includes("xref-unresolved-multifile"));
 
   const pro = runPreflight(FIX, { tier: "pro", venue: "neurips", doubleBlind: "auto" });
   const proOut = formatCheckOutput(pro);
@@ -356,4 +359,45 @@ test("walkthrough manifest: 4 steps, packaged markdown media, real command links
   const license = await fs.readFile(path.join(root, "LICENSE"), "utf8");
   assert.ok(license.includes("Draft & Ledger"));
   assert.equal(license.includes("Xiang Li"), false);
+});
+
+test("Free: multi-file manuscript downgrades unresolved refs to unscored info; single-file missing ref stays an error", async () => {
+  const os = await import("node:os");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "lp-multifile-"));
+  await fs.mkdir(path.join(dir, "sections"));
+  await fs.writeFile(path.join(dir, "sections", "method.tex"), "\\section{Method}\\label{sec:method}\nSee Section~\\ref{sec:intro}.\n");
+  const main = path.join(dir, "main.tex");
+  await fs.writeFile(main, "\\documentclass{article}\n\\begin{document}\n\\section{Intro}\\label{sec:intro}\nSee \\ref{sec:method} and \\ref{sec:nowhere}.\n\\input{sections/method}\n\\end{document}\n");
+  const free = runPreflight(main, { tier: "free", venue: "generic", doubleBlind: "auto" });
+  const notes = codes(free, "xref-unresolved-multifile");
+  assert.equal(notes.length, 2);
+  assert.ok(notes.every((i) => i.severity === "info"));
+  assert.equal(codes(free, "xref-undefined").length, 0);
+  assert.equal(free.counts.error, 0);
+  assert.equal(free.readinessScore, 100);
+  assert.equal(free.ready, true);
+
+  // A section file that is included by main is also multi-file.
+  const sec = runPreflight(path.join(dir, "sections", "method.tex"), { tier: "free", venue: "generic", doubleBlind: "auto" });
+  assert.equal(codes(sec, "xref-unresolved-multifile").length, 1);
+  assert.equal(codes(sec, "xref-undefined").length, 0);
+
+  // Pro still resolves cross-file labels and reports the truly missing one as an error.
+  const pro = runPreflight(main, { tier: "pro", venue: "generic", doubleBlind: "auto" });
+  const undef = codes(pro, "xref-undefined");
+  assert.ok(undef.some((i) => i.message.includes("sec:nowhere") && i.severity === "error"));
+  assert.equal(undef.some((i) => i.message.includes("sec:method")), false);
+  assert.equal(codes(pro, "xref-unresolved-multifile").length, 0);
+
+  // Single-file manuscript with a truly missing reference: still an error with the error penalty.
+  const single = path.join(dir, "single.tex");
+  await fs.writeFile(single, "\\documentclass{article}\n\\begin{document}\n\\section{Intro}\\label{sec:intro}\nSee \\ref{sec:intro} and \\ref{sec:nowhere}.\n\\end{document}\n");
+  const one = runPreflight(single, { tier: "free", venue: "generic", doubleBlind: "auto" });
+  const bad = codes(one, "xref-undefined");
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].severity, "error");
+  assert.ok(bad[0].message.includes("sec:nowhere"));
+  assert.equal(one.readinessScore, 95);
+  assert.equal(one.ready, false);
+  await fs.rm(dir, { recursive: true, force: true });
 });

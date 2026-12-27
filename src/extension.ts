@@ -99,6 +99,10 @@ async function publishDiagnostics(result: PreflightResult, rootAbs: string): Pro
   for (const [abs, diags] of byFile) diagnosticCollection.set(vscode.Uri.file(abs), diags);
 }
 
+function pluralWord(n: number, one: string, many: string): string {
+  return n + " " + (n === 1 ? one : many);
+}
+
 function updateStatusBar(isPro: boolean, r?: PreflightResult): void {
   if (!isPro && !r && showFirstInstallHint) {
     statusBarItem.text = "$(mortar-board) Preflight: Quick Start";
@@ -179,9 +183,9 @@ async function runAndShow(tier: "free" | "pro"): Promise<void> {
   outputChannel.append(formatCheckOutput(result, footer));
   outputChannel.show(true);
   const summary =
-    "LaTeX Preflight (" + (tier === "pro" ? "Pro project scan, " + result.scannedFiles.length + " file(s)" : "Free, current file") + "): " +
+    "LaTeX Preflight (" + (tier === "pro" ? "Pro project scan, " + pluralWord(result.scannedFiles.length, "file", "files") : "Free, current file") + "): " +
     (result.ready ? "PASS" : "FAIL") + " " + result.readinessScore + "/100 — " +
-    result.counts.error + " error(s), " + result.counts.warning + " warning(s), " + result.counts.info + " info. See Problems panel.";
+    pluralWord(result.counts.error, "error", "errors") + ", " + pluralWord(result.counts.warning, "warning", "warnings") + ", " + result.counts.info + " info. See Problems panel.";
   vscode.window.showInformationMessage(footer ? summary + " " + footer : summary);
 }
 
@@ -273,7 +277,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const n = lastResult.result.issues.filter((i) => i.category === "anonymity").length;
         vscode.window.showInformationMessage(
           lastResult.result.doubleBlindApplied
-            ? "Double-blind audit: " + n + " potential identity leak(s)."
+            ? "Double-blind audit: " + pluralWord(n, "potential identity leak", "potential identity leaks") + "."
             : "Double-blind audit not applied (camera-ready flags detected or doubleBlind=off)."
         );
       }
