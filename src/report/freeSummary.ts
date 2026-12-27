@@ -65,11 +65,11 @@ function plural(n: number, one: string, many: string): string {
   return n + " " + (n === 1 ? one : many);
 }
 
-/** One concise line, e.g. "2 more project files and 5 Pro-only checks available in Pro (7 more findings). Unlock Pro ($19)." */
+/** One concise line, e.g. "2 more project files and 5 extra checks available in Pro (7 more findings). Unlock Pro ($19)." */
 export function formatFreeProFooter(c: FreeCoverage): string {
   const parts: string[] = [];
   if (c.uncheckedFiles > 0) parts.push(plural(c.uncheckedFiles, "more project file", "more project files"));
-  parts.push(plural(c.proOnlyChecks, "Pro-only check", "Pro-only checks"));
+  parts.push(plural(c.proOnlyChecks, "extra check", "extra checks"));
   let line = parts.join(" and ") + " available in Pro";
   if (c.proOnlyFindings > 0) line += " (" + plural(c.proOnlyFindings, "more finding", "more findings") + ")";
   return line + ". Unlock Pro ($19).";

@@ -13,6 +13,8 @@ const DEFAULT_CHECKOUT_URL = "https://www.creem.io/payment/prod_7fytMlbEVrqXvECA
 const VENUES: Venue[] = ["generic", "ieee", "neurips", "cvpr", "icml", "springer", "elsevier"];
 
 let diagnosticCollection: vscode.DiagnosticCollection;
+const ONBOARDING_SEEN_KEY = "latexPreflight.onboarding.seen";
+let showFirstInstallHint = false;
 let statusBarItem: vscode.StatusBarItem;
 let licenseManager: LicenseManager;
 let lastResult: { result: PreflightResult; rootAbs: string } | undefined;
@@ -98,6 +100,16 @@ async function publishDiagnostics(result: PreflightResult, rootAbs: string): Pro
 }
 
 function updateStatusBar(isPro: boolean, r?: PreflightResult): void {
+  if (!isPro && !r && showFirstInstallHint) {
+    statusBarItem.text = "$(mortar-board) Preflight: Quick Start";
+    statusBarItem.tooltip = "New to LaTeX Preflight? Click to open the 4-step Getting Started guide.";
+    statusBarItem.command = "latexPreflight.openWalkthrough";
+    statusBarItem.show();
+    return;
+  }
+  if (isPro || r) {
+    showFirstInstallHint = false;
+  }
   const badge = isPro ? "$(verified-filled) Preflight Pro" : "$(checklist) Preflight Free · Unlock Pro ($19)";
   statusBarItem.text = r ? badge + ": " + (r.ready ? "PASS" : "FAIL") + " " + r.readinessScore + "/100" : badge;
   statusBarItem.tooltip = isPro
@@ -187,6 +199,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     getConfig: () => getConfig().licenseConfig,
   });
   context.subscriptions.push(diagnosticCollection, statusBarItem, outputChannel);
+  if (!context.globalState.get<boolean>(ONBOARDING_SEEN_KEY)) {
+    showFirstInstallHint = true;
+    await context.globalState.update(ONBOARDING_SEEN_KEY, true);
+  }
   const startup = await licenseManager.checkStatus(false);
   updateStatusBar(startup.isPro);
 
@@ -240,6 +256,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await openProCheckout();
     }),
     vscode.commands.registerCommand("latexPreflight.openWalkthrough", async () => {
+      if (showFirstInstallHint) {
+        showFirstInstallHint = false;
+        const lic = await licenseManager.checkStatus(false);
+        updateStatusBar(lic.isPro);
+      }
       await vscode.commands.executeCommand(
         "workbench.action.openWalkthrough",
         "draftledger.latex-preflight#latexPreflightGettingStarted",

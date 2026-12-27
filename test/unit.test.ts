@@ -251,7 +251,7 @@ test("production defaults: publisher draftledger, live Creem product, local test
   const pkg = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", "package.json"), "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "latex-preflight");
-  assert.equal(pkg.version, "0.1.4");
+  assert.equal(pkg.version, "0.1.5");
   const props = pkg.contributes.configuration.properties;
   assert.equal(props["latexPreflight.creem.productId"].default, "prod_7fytMlbEVrqXvECAXkfnKp");
   assert.equal(props["latexPreflight.creem.checkoutUrl"].default, "https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp");
@@ -275,15 +275,15 @@ test("Free coverage footer quantifies unchecked project files and Pro-only check
   assert.equal(c.proOnlyChecks, PRO_ONLY_CHECKS.length);
   assert.ok(c.proOnlyFindings > 0);
   const footer = formatFreeProFooter(c);
-  assert.ok(footer.startsWith("2 more project files and " + PRO_ONLY_CHECKS.length + " Pro-only checks available in Pro"));
+  assert.ok(footer.startsWith("2 more project files and " + PRO_ONLY_CHECKS.length + " extra checks available in Pro"));
   assert.ok(footer.includes(c.proOnlyFindings + " more findings"));
   assert.ok(footer.endsWith("Unlock Pro ($19)."));
   assert.equal(footer.split("\n").length, 1);
 
   const single = formatFreeProFooter({ scannedFiles: 1, uncheckedFiles: 0, proOnlyFindings: 0, proOnlyChecks: 5 });
-  assert.equal(single, "5 Pro-only checks available in Pro. Unlock Pro ($19).");
+  assert.equal(single, "5 extra checks available in Pro. Unlock Pro ($19).");
   const one = formatFreeProFooter({ scannedFiles: 1, uncheckedFiles: 1, proOnlyFindings: 1, proOnlyChecks: 5 });
-  assert.equal(one, "1 more project file and 5 Pro-only checks available in Pro (1 more finding). Unlock Pro ($19).");
+  assert.equal(one, "1 more project file and 5 extra checks available in Pro (1 more finding). Unlock Pro ($19).");
 });
 
 test("Free check output ends with the Pro footer; Pro output has no upsell", () => {
