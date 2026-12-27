@@ -250,7 +250,7 @@ test("production defaults: publisher draftledger, live Creem product, local test
   const pkg = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", "package.json"), "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "latex-preflight");
-  assert.equal(pkg.version, "0.1.1");
+  assert.equal(pkg.version, "0.1.2");
   const props = pkg.contributes.configuration.properties;
   assert.equal(props["latexPreflight.creem.productId"].default, "prod_7fytMlbEVrqXvECAXkfnKp");
   assert.equal(props["latexPreflight.creem.checkoutUrl"].default, "https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp");

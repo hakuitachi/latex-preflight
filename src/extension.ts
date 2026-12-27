@@ -96,24 +96,32 @@ async function publishDiagnostics(result: PreflightResult, rootAbs: string): Pro
 }
 
 function updateStatusBar(isPro: boolean, r?: PreflightResult): void {
-  const badge = isPro ? "$(verified-filled) Preflight Pro" : "$(checklist) Preflight Free";
+  const badge = isPro ? "$(verified-filled) Preflight Pro" : "$(checklist) Preflight Free · Unlock Pro ($19)";
   statusBarItem.text = r ? badge + ": " + (r.ready ? "PASS" : "FAIL") + " " + r.readinessScore + "/100" : badge;
   statusBarItem.tooltip = isPro
     ? "LaTeX Preflight Pro active — click to check license status"
-    : "LaTeX Preflight Free (current .tex file) — click to activate Pro";
+    : "LaTeX Preflight Free (current .tex file) — click for Unlock Pro ($19)";
+  statusBarItem.command = isPro ? "latexPreflight.checkLicenseStatus" : "latexPreflight.statusBarAction";
   statusBarItem.show();
 }
 
-async function promptUpgrade(feature: string): Promise<void> {
+function checkoutUrlWithSource(): string {
   const { checkoutUrl } = getConfig();
+  return checkoutUrl + (checkoutUrl.includes("?") ? "&" : "?") + "utm_source=vscode&utm_medium=extension";
+}
+
+async function openProCheckout(): Promise<void> {
+  await vscode.env.openExternal(vscode.Uri.parse(checkoutUrlWithSource()));
+}
+
+async function promptUpgrade(feature: string): Promise<void> {
   const choice = await vscode.window.showInformationMessage(
     feature + " is a LaTeX Preflight Pro feature ($19 one-time via Creem: multi-file project scan, double-blind anonymization audit, venue presets, unused figures & dead macros, Markdown/JSON report).",
-    "Upgrade to Pro",
+    "Unlock Pro ($19)",
     "Enter License Key"
   );
-  if (choice === "Upgrade to Pro") {
-    const url = checkoutUrl + (checkoutUrl.includes("?") ? "&" : "?") + "utm_source=vscode&utm_medium=extension";
-    await vscode.env.openExternal(vscode.Uri.parse(url));
+  if (choice === "Unlock Pro ($19)") {
+    await openProCheckout();
   } else if (choice === "Enter License Key") {
     await vscode.commands.executeCommand("latexPreflight.activateLicense");
   }
@@ -142,7 +150,7 @@ async function runAndShow(tier: "free" | "pro"): Promise<void> {
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   diagnosticCollection = vscode.languages.createDiagnosticCollection("latex-preflight");
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
-  statusBarItem.command = "latexPreflight.checkLicenseStatus";
+  statusBarItem.command = "latexPreflight.statusBarAction";
   licenseManager = new LicenseManager({
     secrets: context.secrets,
     state: context.globalState,
@@ -197,6 +205,33 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await fs.writeFile(target, fmt === "JSON" ? formatReportJson(result) : formatReportMarkdown(result), "utf8");
       const doc = await vscode.workspace.openTextDocument(target);
       await vscode.window.showTextDocument(doc, { preview: true });
+    }),
+    vscode.commands.registerCommand("latexPreflight.unlockPro", async () => {
+      await openProCheckout();
+    }),
+    vscode.commands.registerCommand("latexPreflight.statusBarAction", async () => {
+      const lic = await licenseManager.checkStatus(false);
+      updateStatusBar(lic.isPro);
+      if (lic.isPro) {
+        vscode.window.showInformationMessage("LaTeX Preflight: " + lic.message);
+        return;
+      }
+      const choice = await vscode.window.showQuickPick(
+        [
+          { label: "Unlock Pro ($19)", description: "One-time purchase on Creem", action: "checkout" },
+          { label: "Enter License Key", description: "Activate a key from your Creem receipt", action: "activate" },
+          { label: "Check License Status", description: lic.message, action: "status" },
+        ],
+        { placeHolder: "LaTeX Preflight Free — unlock Pro or activate a license" }
+      );
+      if (!choice) return;
+      if (choice.action === "checkout") {
+        await openProCheckout();
+      } else if (choice.action === "activate") {
+        await vscode.commands.executeCommand("latexPreflight.activateLicense");
+      } else if (choice.action === "status") {
+        vscode.window.showInformationMessage("LaTeX Preflight: " + lic.message);
+      }
     }),
     vscode.commands.registerCommand("latexPreflight.activateLicense", async () => {
       const key = await vscode.window.showInputBox({

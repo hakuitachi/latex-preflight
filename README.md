@@ -1,13 +1,17 @@
 # LaTeX Preflight — Submission & Double-Blind Anonymization Check
 
-[![Open VSX Version](https://img.shields.io/open-vsx/v/draftledger/latex-preflight?color=f59e0b&label=Open%20VSX)](https://open-vsx.org/extension/draftledger/latex-preflight)
-[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/draftledger/latex-preflight?color=6366f1&label=Downloads)](https://open-vsx.org/extension/draftledger/latex-preflight)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-![LaTeX Preflight — 100% Local Offline Submission & Double-Blind Check](docs/images/01-cover.png)
-
-
 **Catch submission-blocking mistakes before the editor does.** LaTeX Preflight checks your paper locally inside **VS Code, Cursor, Windsurf, and VSCodium**: broken cross-references, missing figures, leftover TODOs and red review markup, and — in Pro — double-blind identity leaks across a multi-file project.
+
+[**Unlock Pro — $19 one-time**](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp) · [Product page](https://draftledger.store/products/latex-preflight) · [Privacy](https://draftledger.store/privacy/latex-preflight)
+
+![LaTeX Preflight — local submission and double-blind check in VS Code](https://raw.githubusercontent.com/hakuitachi/latex-preflight/main/docs/images/01-cover.png)
+
+## Free vs. Pro
+
+| Feature | Free | Pro ($19 one-time) |
+|---|---|---|
+| Current-file checks: broken refs, missing figures, TODO and red-markup leftovers | Unlimited | Unlimited |
+| Multi-file project scan, double-blind anonymization audit, venue presets, unused figures, and report export | — | Included |
 
 All paper analysis runs **100% locally**. Your `.tex` content, manuscript text, and file paths are never uploaded.
 
@@ -15,20 +19,58 @@ All paper analysis runs **100% locally**. Your `.tex` content, manuscript text, 
 
 | Double-Blind Anonymization Audit | Venue Presets & Cross-Ref Integrity |
 |---|---|
-| ![Double-Blind Audit](docs/images/02-double-blind.png) | ![Venue Presets](docs/images/03-venue-presets.png) |
+| ![Double-Blind Audit](https://raw.githubusercontent.com/hakuitachi/latex-preflight/main/docs/images/02-double-blind.png) | ![Venue Presets](https://raw.githubusercontent.com/hakuitachi/latex-preflight/main/docs/images/03-venue-presets.png) |
 
 | Multi-File Project Scan & Exportable Preflight Report |
 |---|
-| ![Preflight Report](docs/images/04-preflight-report.png) |
+| ![Preflight Report](https://raw.githubusercontent.com/hakuitachi/latex-preflight/main/docs/images/04-preflight-report.png) |
 
-## Free vs. Pro
+## Free vs. Pro details
 
 | Feature | Free | Pro ($19 one-time via Creem) |
-|---|---|---
+|---|---|---|
+| Current `.tex` file: undefined `\ref`, `\eqref`, `\autoref`, `\cref`, `\Cref`, `\pageref` | Unlimited | Unlimited |
+| Duplicate `\label` and unreferenced figure/table/equation labels | Unlimited | Unlimited |
+| Broken `\includegraphics` paths (relative paths, `\graphicspath`, `.pdf/.png/.jpg/.eps`) | Unlimited | Unlimited |
+| Submission hazards: TODO, FIXME, TBD, XXX, `??`, red markup, `\sout` and draft macros | Unlimited | Unlimited |
+| Multi-file project scan (`\input`, `\include`, `\subfile`) | — | Included |
+| Double-blind anonymization audit (authors, affiliations, emails, ORCID, funding, repository URLs, self-references, PDF metadata) | — | Included |
+| Venue presets: IEEE, NeurIPS, CVPR, ICML, Springer, Elsevier, generic | — | Included |
+| Unused figure files and unused `\newcommand` macros | — | Included |
+| Markdown / JSON preflight report with readiness score and sign-off checklist | — | Included |
+
+Pro is a **Bring-Your-Own-License** one-time $19 purchase billed outside the extension marketplace via [Creem checkout](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp). After purchase, run `LaTeX Preflight: Activate Pro License` and paste the license key from your Creem receipt. Free features remain free.
+
+## Commands
+
+- `LaTeX Preflight: Check Current .tex File` (Free)
+- `LaTeX Preflight: Scan Project (Pro)`
+- `LaTeX Preflight: Double-Blind Anonymization Audit (Pro)`
+- `LaTeX Preflight: Select Venue Preset`
+- `LaTeX Preflight: Export Preflight Report (Pro)`
+- `LaTeX Preflight: Unlock Pro ($19)` — opens the Creem checkout
+- `LaTeX Preflight: Activate Pro License` / `Check License Status` / `Deactivate Pro License on This Device`
+
+## Install from a .vsix
+
+```bash
+code --install-extension latex-preflight-0.1.0.vsix
+cursor --install-extension latex-preflight-0.1.0.vsix
+```
+
+## Limitations
+
+Checks are heuristic source-text checks. They do not compile your paper and do not replace the official call for papers. Venue advisories (for example abstract length) should be confirmed against the current author guidelines.
+
+## Privacy
+
+Paper analysis is local. The only network requests are Pro license activation, validation, and deactivation against Creem (`/v1/client/licenses/*`), which send the license key and a device label. No API key is bundled.
+
+Privacy policy: https://draftledger.store/privacy/latex-preflight
 
 **Related Academic Tools & Resources**
 - Product Page: [Draft & Ledger — LaTeX Preflight](https://draftledger.store/products/latex-preflight)
-- Creem checkout ($19 one-time): [Buy LaTeX Preflight Pro](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp)
+- Creem checkout ($19 one-time): [Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp)
 - Companion Extension: [CiteCheck for BibTeX](https://github.com/hakuitachi/citecheck-bibtex) (Crossref/OpenAlex DOI & retraction check)
 - Free Web Academic Micro-Tools: [CiteFlow Web Hub](https://citeflow-web-hub.vercel.app)
 - Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store).
