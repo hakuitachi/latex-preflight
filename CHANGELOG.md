@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9 (2026-12-27)
+
+- Store description and keywords now name LaTeX submission checking, undefined references, and missing figures more directly. Extension ID is unchanged.
+
 ## 0.1.8 (2026-12-27)
 
 - Free tier: in multi-file manuscripts that use \input or \include, references with no matching label in the current file are informational notices instead of errors, and they do not reduce the readiness score. Single-file manuscripts still report truly undefined references as errors. Pro keeps the full cross-file scan.

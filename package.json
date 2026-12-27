@@ -1,8 +1,8 @@
 {
   "name": "latex-preflight",
   "displayName": "LaTeX Preflight — Submission & Double-Blind Check",
-  "description": "Local LaTeX submission checker and linter for academic papers: catch broken references, missing figures, TODO leftovers, and double-blind anonymization leaks with venue presets. No manuscript upload.",
-  "version": "0.1.8",
+  "description": "LaTeX submission checker and linter for .tex papers: find undefined references, missing figures, and leftover TODOs before you submit, with double-blind checks in Pro. Runs locally.",
+  "version": "0.1.9",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -29,7 +29,12 @@
     "icml",
     "ieee",
     "academic",
-    "research"
+    "research",
+    "tex",
+    "latex checker",
+    "latex linter",
+    "undefined references",
+    "missing figures"
   ],
   "activationEvents": [
     "onLanguage:latex",
