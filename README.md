@@ -2,7 +2,7 @@
 
 **Catch submission-blocking mistakes before the editor does.** LaTeX Preflight checks your paper locally inside **VS Code, Cursor, Windsurf, and VSCodium**: broken cross-references, missing figures, leftover TODOs and red review markup, and — in Pro — double-blind identity leaks across a multi-file project.
 
-[**Unlock Pro — $19 one-time**](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp) · [Product page](https://draftledger.store/products/latex-preflight) · [Privacy](https://draftledger.store/privacy/latex-preflight)
+[**Unlock Pro — $19 one-time**](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp?utm_source=github) · [Product page](https://draftledger.store/products/latex-preflight?utm_source=github) · [Privacy](https://draftledger.store/privacy/latex-preflight?utm_source=github)
 
 ![LaTeX Preflight — local submission and double-blind check in VS Code](https://raw.githubusercontent.com/hakuitachi/latex-preflight/main/docs/images/01-cover.png)
 
@@ -39,7 +39,7 @@ All paper analysis runs **100% locally**. Your `.tex` content, manuscript text, 
 | Unused figure files and unused `\newcommand` macros | — | Included |
 | Markdown / JSON preflight report with readiness score and sign-off checklist | — | Included |
 
-Pro is a **Bring-Your-Own-License** one-time $19 purchase billed outside the extension marketplace via [Creem checkout](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp). After purchase, run `LaTeX Preflight: Activate Pro License` and paste the license key from your Creem receipt. Free features remain free.
+Pro is a **Bring-Your-Own-License** one-time $19 purchase billed outside the extension marketplace via [Creem checkout](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp?utm_source=github). After purchase, run `LaTeX Preflight: Activate Pro License` and paste the license key from your Creem receipt. Free features remain free.
 
 ## Commands
 
@@ -66,11 +66,11 @@ Checks are heuristic source-text checks. They do not compile your paper and do n
 
 Paper analysis is local. The only network requests are Pro license activation, validation, and deactivation against Creem (`/v1/client/licenses/*`), which send the license key and a device label. No API key is bundled.
 
-Privacy policy: https://draftledger.store/privacy/latex-preflight
+Privacy policy: https://draftledger.store/privacy/latex-preflight?utm_source=github
 
 **Related Academic Tools & Resources**
-- Product Page: [Draft & Ledger — LaTeX Preflight](https://draftledger.store/products/latex-preflight)
-- Creem checkout ($19 one-time): [Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp)
+- Product Page: [Draft & Ledger — LaTeX Preflight](https://draftledger.store/products/latex-preflight?utm_source=github)
+- Creem checkout ($19 one-time): [Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp?utm_source=github)
 - Companion Extension: [CiteCheck for BibTeX](https://github.com/hakuitachi/citecheck-bibtex) (Crossref/OpenAlex DOI & retraction check)
 - Free Web Academic Micro-Tools: [CiteFlow Web Hub](https://citeflow-web-hub.vercel.app)
-- Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store).
+- Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store?utm_source=github).

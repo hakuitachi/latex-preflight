@@ -6,6 +6,7 @@ import * as http from "node:http";
 import { runPreflight } from "../src/preflight";
 import { formatReportJson, formatReportMarkdown } from "../src/report/exporter";
 import { stripComments } from "../src/latex/parser";
+import { formatCheckOutput, formatFreeProFooter, measureFreeCoverage, PRO_ONLY_CHECKS } from "../src/report/freeSummary";
 import { LicenseManager, REVALIDATE_INTERVAL_MS, OFFLINE_GRACE_MS } from "../src/license/licenseManager";
 
 const FIX = path.resolve(__dirname, "fixtures", "paper", "main.tex");
@@ -250,7 +251,7 @@ test("production defaults: publisher draftledger, live Creem product, local test
   const pkg = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", "package.json"), "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "latex-preflight");
-  assert.equal(pkg.version, "0.1.2");
+  assert.equal(pkg.version, "0.1.3");
   const props = pkg.contributes.configuration.properties;
   assert.equal(props["latexPreflight.creem.productId"].default, "prod_7fytMlbEVrqXvECAXkfnKp");
   assert.equal(props["latexPreflight.creem.checkoutUrl"].default, "https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp");
@@ -263,4 +264,96 @@ test("production defaults: publisher draftledger, live Creem product, local test
   const readme = await fs.readFile(path.resolve(__dirname, "..", "README.md"), "utf8");
   assert.ok(readme.includes("https://www.creem.io/payment/prod_7fytMlbEVrqXvECAXkfnKp"));
   assert.ok(readme.includes("https://draftledger.store/privacy/latex-preflight"));
+});
+
+
+test("Free coverage footer quantifies unchecked project files and Pro-only checks", () => {
+  const free = runPreflight(FIX, { tier: "free", venue: "neurips", doubleBlind: "auto" });
+  const c = measureFreeCoverage(FIX, FIX, free, { venue: "neurips", doubleBlind: "auto" });
+  assert.equal(c.scannedFiles, 1);
+  assert.equal(c.uncheckedFiles, 2); // sections/method.tex and sections/experiments.tex
+  assert.equal(c.proOnlyChecks, PRO_ONLY_CHECKS.length);
+  assert.ok(c.proOnlyFindings > 0);
+  const footer = formatFreeProFooter(c);
+  assert.ok(footer.startsWith("2 more project files and " + PRO_ONLY_CHECKS.length + " Pro-only checks available in Pro"));
+  assert.ok(footer.includes(c.proOnlyFindings + " more findings"));
+  assert.ok(footer.endsWith("Unlock Pro ($19)."));
+  assert.equal(footer.split("\n").length, 1);
+
+  const single = formatFreeProFooter({ scannedFiles: 1, uncheckedFiles: 0, proOnlyFindings: 0, proOnlyChecks: 5 });
+  assert.equal(single, "5 Pro-only checks available in Pro. Unlock Pro ($19).");
+  const one = formatFreeProFooter({ scannedFiles: 1, uncheckedFiles: 1, proOnlyFindings: 1, proOnlyChecks: 5 });
+  assert.equal(one, "1 more project file and 5 Pro-only checks available in Pro (1 more finding). Unlock Pro ($19).");
+});
+
+test("Free check output ends with the Pro footer; Pro output has no upsell", () => {
+  const free = runPreflight(FIX, { tier: "free", venue: "neurips", doubleBlind: "auto" });
+  const footer = formatFreeProFooter(measureFreeCoverage(FIX, FIX, free, { venue: "neurips", doubleBlind: "auto" }));
+  const out = formatCheckOutput(free, footer);
+  const lines = out.trimEnd().split("\n");
+  assert.equal(lines[lines.length - 1], footer);
+  assert.ok(out.includes("LaTeX Preflight (Free, current file)"));
+  assert.ok(out.includes("xref-undefined"));
+
+  const pro = runPreflight(FIX, { tier: "pro", venue: "neurips", doubleBlind: "auto" });
+  const proOut = formatCheckOutput(pro);
+  assert.ok(proOut.includes("Pro project scan, 3 files"));
+  assert.equal(proOut.includes("Unlock Pro"), false);
+});
+
+test("walkthrough manifest: 4 steps, packaged markdown media, real command links, no startup popup", async () => {
+  const root = path.resolve(__dirname, "..");
+  const pkg = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+  const wts = pkg.contributes.walkthroughs;
+  assert.equal(Array.isArray(wts), true);
+  assert.equal(wts.length, 1);
+  const wt = wts[0];
+  assert.ok(wt.id && wt.title && wt.description);
+  assert.ok(wt.steps.length >= 3 && wt.steps.length <= 4);
+  const commands = new Set<string>(pkg.contributes.commands.map((c: { command: string }) => c.command));
+  commands.add("workbench.action.files.openFile");
+  const ids = new Set<string>();
+  for (const step of wt.steps) {
+    assert.ok(step.id && step.title && step.description);
+    assert.equal(ids.has(step.id), false);
+    ids.add(step.id);
+    assert.ok(step.media && typeof step.media.markdown === "string");
+    assert.ok(step.media.markdown.startsWith("media/walkthrough/"));
+    const md = await fs.readFile(path.join(root, step.media.markdown), "utf8");
+    assert.ok(md.trim().length > 0);
+    const links = [...step.description.matchAll(/\]\(command:([^)?\s]+)/g)].map((m: RegExpMatchArray) => m[1]);
+    assert.ok(links.length >= 1, step.id + " has no command link");
+    for (const l of links) assert.ok(commands.has(l), "unknown command " + l);
+  }
+  const all = wt.steps.map((s: { description: string }) => s.description).join("\n");
+  for (const c of [
+    "latexPreflight.checkCurrentFile",
+    "latexPreflight.scanProject",
+    "latexPreflight.exportReport",
+    "latexPreflight.unlockPro",
+    "latexPreflight.activateLicense",
+  ]) {
+    assert.ok(all.includes("command:" + c), "missing " + c);
+  }
+  assert.ok(all.includes("Unlock Pro ($19)"));
+  assert.ok(commands.has("latexPreflight.openWalkthrough"));
+  assert.equal(pkg.activationEvents.includes("onStartupFinished"), false);
+  assert.equal(pkg.activationEvents.some((e: string) => e === "*"), false);
+
+  const ext = await fs.readFile(path.join(root, "src", "extension.ts"), "utf8");
+  assert.ok(ext.includes("workbench.action.openWalkthrough"));
+  assert.ok(ext.includes("draftledger.latex-preflight#" + wt.id));
+  // The walkthrough is opened only by its command, never during activation.
+  const activateBody = ext.slice(ext.indexOf("export async function activate"));
+  const beforeCommands = activateBody.slice(0, activateBody.indexOf("context.subscriptions.push("));
+  assert.equal(beforeCommands.includes("openWalkthrough"), false);
+
+  const ignore = await fs.readFile(path.join(root, ".vscodeignore"), "utf8");
+  for (const line of ignore.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
+    assert.equal(/^(media|\*\*\/\*|\*\.md|media\/\*\*)/.test(line) && !line.startsWith("!"), false, ".vscodeignore may exclude walkthrough: " + line);
+  }
+
+  const license = await fs.readFile(path.join(root, "LICENSE"), "utf8");
+  assert.ok(license.includes("Draft & Ledger"));
+  assert.equal(license.includes("Xiang Li"), false);
 });

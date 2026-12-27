@@ -2,7 +2,7 @@
   "name": "latex-preflight",
   "displayName": "LaTeX Preflight — Submission & Double-Blind Anonymization Check",
   "description": "Local pre-submission checks for LaTeX papers: broken refs, missing figures, TODO leftovers, double-blind identity leaks, and venue presets. No manuscript upload.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -70,6 +70,10 @@
       {
         "command": "latexPreflight.deactivateLicense",
         "title": "LaTeX Preflight: Deactivate Pro License on This Device"
+      },
+      {
+        "command": "latexPreflight.openWalkthrough",
+        "title": "LaTeX Preflight: Open Getting Started Walkthrough"
       }
     ],
     "configuration": {
@@ -129,7 +133,51 @@
           "group": "navigation"
         }
       ]
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "latexPreflightGettingStarted",
+        "title": "Get Started with LaTeX Preflight",
+        "description": "Run a local submission check on your paper, then see what Pro adds.",
+        "steps": [
+          {
+            "id": "openTex",
+            "title": "Open a .tex manuscript",
+            "description": "Open the main `.tex` file of your paper.\n[Open File](command:workbench.action.files.openFile)",
+            "media": {
+              "markdown": "media/walkthrough/open-tex.md"
+            }
+          },
+          {
+            "id": "firstCheck",
+            "title": "Run your first local preflight check",
+            "description": "Check the current file for broken references, missing figures, and TODO leftovers.\n[Check Current .tex File](command:latexPreflight.checkCurrentFile)",
+            "completionEvents": [
+              "onCommand:latexPreflight.checkCurrentFile"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/first-check.md"
+            }
+          },
+          {
+            "id": "proCapabilities",
+            "title": "Review Pro capabilities",
+            "description": "Pro adds a multi-file project scan, venue compliance rules, a double-blind audit, and a PDF/submission report export.\n[Scan Project (Pro)](command:latexPreflight.scanProject) · [Select Venue Preset](command:latexPreflight.selectVenue) · [Export Preflight Report (Pro)](command:latexPreflight.exportReport)",
+            "media": {
+              "markdown": "media/walkthrough/pro-capabilities.md"
+            }
+          },
+          {
+            "id": "unlockPro",
+            "title": "Unlock Pro ($19)",
+            "description": "Pro is a one-time $19 license. Already purchased? Enter the key from your Creem receipt.\n[Unlock Pro ($19)](command:latexPreflight.unlockPro) · [Enter License Key](command:latexPreflight.activateLicense)",
+            "media": {
+              "markdown": "media/walkthrough/unlock-pro.md"
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "build": "node esbuild.mjs",

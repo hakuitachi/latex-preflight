@@ -4,6 +4,7 @@ import * as path from "path";
 import * as fs from "fs/promises";
 import { runPreflight } from "./preflight";
 import { formatReportJson, formatReportMarkdown } from "./report/exporter";
+import { formatCheckOutput, formatFreeProFooter, measureFreeCoverage } from "./report/freeSummary";
 import { PreflightOptions, PreflightResult, Venue } from "./latex/types";
 import { LicenseManager, LicenseConfig } from "./license/licenseManager";
 
@@ -15,6 +16,7 @@ let diagnosticCollection: vscode.DiagnosticCollection;
 let statusBarItem: vscode.StatusBarItem;
 let licenseManager: LicenseManager;
 let lastResult: { result: PreflightResult; rootAbs: string } | undefined;
+let outputChannel: vscode.OutputChannel;
 
 function getConfig() {
   const cfg = vscode.workspace.getConfiguration("latexPreflight");
@@ -114,9 +116,26 @@ async function openProCheckout(): Promise<void> {
   await vscode.env.openExternal(vscode.Uri.parse(checkoutUrlWithSource()));
 }
 
+/** Quantified Free-tier footer for the current .tex file, or undefined when no .tex file is open. */
+async function freeFooterForActiveFile(): Promise<string | undefined> {
+  const active = activeTexPath();
+  if (!active) return undefined;
+  try {
+    const cfg = getConfig();
+    const free = runPreflight(active, { tier: "free", venue: cfg.venue, doubleBlind: cfg.doubleBlind });
+    const root = await findProjectRoot(active);
+    return formatFreeProFooter(measureFreeCoverage(active, root, free, { venue: cfg.venue, doubleBlind: cfg.doubleBlind }));
+  } catch {
+    return undefined;
+  }
+}
+
 async function promptUpgrade(feature: string): Promise<void> {
+  const footer = await freeFooterForActiveFile();
   const choice = await vscode.window.showInformationMessage(
-    feature + " is a LaTeX Preflight Pro feature ($19 one-time via Creem: multi-file project scan, double-blind anonymization audit, venue presets, unused figures & dead macros, Markdown/JSON report).",
+    feature +
+      " is a LaTeX Preflight Pro feature ($19 one-time via Creem: multi-file project scan, double-blind anonymization audit, venue presets, unused figures & dead macros, Markdown/JSON report)." +
+      (footer ? " " + footer.replace(/ Unlock Pro \(\$19\)\.$/, "") : ""),
     "Unlock Pro ($19)",
     "Enter License Key"
   );
@@ -140,15 +159,26 @@ async function runAndShow(tier: "free" | "pro"): Promise<void> {
   await publishDiagnostics(result, rootAbs);
   const lic = await licenseManager.checkStatus(false);
   updateStatusBar(lic.isPro, result);
-  vscode.window.showInformationMessage(
+  let footer: string | undefined;
+  if (tier === "free" && !lic.isPro) {
+    const projectRoot = await findProjectRoot(active);
+    footer = formatFreeProFooter(
+      measureFreeCoverage(active, projectRoot, result, { venue: cfg.venue, doubleBlind: cfg.doubleBlind })
+    );
+  }
+  outputChannel.clear();
+  outputChannel.append(formatCheckOutput(result, footer));
+  outputChannel.show(true);
+  const summary =
     "LaTeX Preflight (" + (tier === "pro" ? "Pro project scan, " + result.scannedFiles.length + " file(s)" : "Free, current file") + "): " +
-      (result.ready ? "PASS" : "FAIL") + " " + result.readinessScore + "/100 — " +
-      result.counts.error + " error(s), " + result.counts.warning + " warning(s), " + result.counts.info + " info. See Problems panel."
-  );
+    (result.ready ? "PASS" : "FAIL") + " " + result.readinessScore + "/100 — " +
+    result.counts.error + " error(s), " + result.counts.warning + " warning(s), " + result.counts.info + " info. See Problems panel.";
+  vscode.window.showInformationMessage(footer ? summary + " " + footer : summary);
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   diagnosticCollection = vscode.languages.createDiagnosticCollection("latex-preflight");
+  outputChannel = vscode.window.createOutputChannel("LaTeX Preflight");
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
   statusBarItem.command = "latexPreflight.statusBarAction";
   licenseManager = new LicenseManager({
@@ -156,7 +186,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     state: context.globalState,
     getConfig: () => getConfig().licenseConfig,
   });
-  context.subscriptions.push(diagnosticCollection, statusBarItem);
+  context.subscriptions.push(diagnosticCollection, statusBarItem, outputChannel);
   const startup = await licenseManager.checkStatus(false);
   updateStatusBar(startup.isPro);
 
@@ -208,6 +238,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand("latexPreflight.unlockPro", async () => {
       await openProCheckout();
+    }),
+    vscode.commands.registerCommand("latexPreflight.openWalkthrough", async () => {
+      await vscode.commands.executeCommand(
+        "workbench.action.openWalkthrough",
+        "draftledger.latex-preflight#latexPreflightGettingStarted",
+        false
+      );
     }),
     vscode.commands.registerCommand("latexPreflight.statusBarAction", async () => {
       const lic = await licenseManager.checkStatus(false);
@@ -264,4 +301,5 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 export function deactivate(): void {
   diagnosticCollection?.dispose();
   statusBarItem?.dispose();
+  outputChannel?.dispose();
 }

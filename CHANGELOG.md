@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-27)
+
+- Added a 4-step Getting Started walkthrough (open a .tex file, run the first local check, review Pro capabilities, Unlock Pro ($19) or enter a license key). It never opens on startup; open it from the Walkthrough panel or `LaTeX Preflight: Open Getting Started Walkthrough`.
+- Free check output now ends with one line quantifying project files and Pro-only checks not covered, plus `Unlock Pro ($19)`. Pro feature prompts include the same count.
+- README outbound product and checkout links carry `utm_source=github`.
+
 ## 0.1.2 (2026-12-27)
 
 - Store README now leads with the demo image, a Free vs. Pro ($19 one-time) comparison, and an Unlock Pro checkout link.
