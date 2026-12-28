@@ -51,12 +51,22 @@ Pro is a **Bring-Your-Own-License** one-time $19 purchase billed outside the ext
 - `LaTeX Preflight: Unlock Pro ($19)` — opens the Creem checkout
 - `LaTeX Preflight: Activate Pro License` / `Check License Status` / `Deactivate Pro License on This Device`
 
-## Install from a .vsix
+## Install
 
-```bash
-code --install-extension latex-preflight-0.1.0.vsix
-cursor --install-extension latex-preflight-0.1.0.vsix
-```
+### From Open VSX (Cursor, VSCodium, Windsurf, and other editors that use Open VSX)
+
+LaTeX Preflight is published on [Open VSX](https://open-vsx.org/extension/draftledger/latex-preflight):
+
+1. Open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`).
+2. Search for **LaTeX Preflight** or `draftledger.latex-preflight`, and click **Install**.
+
+### From a .vsix file (VS Code)
+
+VS Code installs extensions from the Microsoft Marketplace, where LaTeX Preflight is not listed. Install the current `.vsix` from Open VSX instead:
+
+1. Open the [Open VSX listing](https://open-vsx.org/extension/draftledger/latex-preflight) and download the `.vsix` file of the latest version.
+2. In VS Code, open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`), run `Extensions: Install from VSIX...`, and select the downloaded file.
+3. Or run `code --install-extension <downloaded-file>.vsix` in a terminal.
 
 ## Limitations
 
