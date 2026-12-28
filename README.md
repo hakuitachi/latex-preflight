@@ -75,6 +75,10 @@ Privacy policy: https://draftledger.store/privacy/latex-preflight?utm_source=git
 - Free Web Academic Micro-Tools: [CiteFlow Web Hub](https://citeflow-web-hub.vercel.app)
 - Built by the team behind [AutoResearch](https://autoresearch.me) and [Draft & Ledger](https://draftledger.store?utm_source=github).
 
+## Tutorial
+
+How to check a LaTeX manuscript before submission, including multi-file manuscripts and a synthetic example: [LaTeX Preflight tutorial](https://gist.github.com/hakuitachi/476784c4866b2cc89ab6870c59a4b446).
+
 ## Other steps before you submit
 
 LaTeX Preflight covers the manuscript check before submission. Two companion extensions cover the other submission steps. They are separate installs.
