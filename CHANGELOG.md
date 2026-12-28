@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.10 (2026-12-28)
+
+- README links the tutorial published on 2026-12-28: how to check a LaTeX manuscript before submission.
+- README installation instructions no longer reference the old 0.1.0 VSIX. They lead with Open VSX for Cursor, VSCodium, and Windsurf, and explain installing the current VSIX from Open VSX in VS Code.
+
 ## 0.1.9 (2026-12-27)
 
 - Store description and keywords now name LaTeX submission checking, undefined references, and missing figures more directly. Extension ID is unchanged.

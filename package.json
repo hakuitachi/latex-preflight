@@ -2,7 +2,7 @@
   "name": "latex-preflight",
   "displayName": "LaTeX Preflight — Submission & Double-Blind Check",
   "description": "LaTeX submission checker and linter for .tex papers: find undefined references, missing figures, and leftover TODOs before you submit, with double-blind checks in Pro. Runs locally.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
